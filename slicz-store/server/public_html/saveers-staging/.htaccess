@@ -1,0 +1,50 @@
+# Saveers STAGING area — place in public_html/saveers-staging/.htaccess
+# Apache + cPanel + CloudLinux friendly. No PHP handler overrides.
+
+Options -Indexes -MultiViews
+
+# Tell the endpoints where the private application directory lives.
+# Uncomment and set ONLY if saveers_app is not one level above the document root.
+# <IfModule mod_env.c>
+#     SetEnv SAVEERS_APP_PATH /home/YOUR_CPANEL_ACCOUNT/saveers_app
+# </IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set X-Robots-Tag "noindex, nofollow"
+    Header unset X-Powered-By
+</IfModule>
+
+# Internal include and configuration files are never requested directly.
+<FilesMatch "^(_|app-path).*\.php$">
+    Require all denied
+</FilesMatch>
+
+# Nothing of these kinds may ever be served, even if misplaced here.
+<FilesMatch "(^\.env|\.env\..*|\.log$|\.sql$|\.md$|\.ini$|\.bak$|\.sh$|composer\.(json|lock))">
+    Require all denied
+</FilesMatch>
+
+# Never display PHP errors publicly.
+<IfModule mod_php.c>
+    php_flag display_errors off
+</IfModule>
+
+# Upload ceiling for CSV directory exports (the API enforces its own limit too).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 2M
+    php_value post_max_size 4M
+</IfModule>
+
+# Storefront deep links: serve index.html for app routes.
+# Real files, real directories and the PHP API are never rewritten.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /saveers-staging/
+    RewriteCond %{REQUEST_URI} !^/saveers-staging/api/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . index.html [L]
+</IfModule>

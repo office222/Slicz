@@ -1,0 +1,40 @@
+# Saveers public catalog API — place in public_html/api/.htaccess
+# Apache + cPanel + CloudLinux friendly. No PHP handler overrides.
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /api/
+
+    # Never rewrite real files (e.g. /api/assets/demo/*.svg)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else goes to the front controller
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Read-only API: block write verbs at the web server too.
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|OPTIONS)$
+    RewriteRule ^ - [R=405,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header unset X-Powered-By
+</IfModule>
+
+# Refuse to serve environment, log, SQL or backup files even if misplaced here.
+<FilesMatch "(^\.env|\.env\..*|\.log$|\.sql$|\.md$|\.ini$|\.bak$|composer\.(json|lock))">
+    Require all denied
+</FilesMatch>
+
+# Do not display PHP errors publicly (belt and braces alongside APP_DEBUG=false)
+<IfModule mod_php.c>
+    php_flag display_errors off
+</IfModule>

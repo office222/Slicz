@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Saveers demonstration deal image placeholder">
+  <rect width="800" height="500" fill="#0f766e"/>
+  <rect x="24" y="24" width="752" height="452" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+  <circle cx="400" cy="205" r="72" fill="#ffffff" fill-opacity="0.12"/>
+  <text x="400" y="220" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="56" fill="#ffffff" fill-opacity="0.85">%</text>
+  <text x="400" y="330" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#ffffff">Saveers</text>
+  <text x="400" y="372" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#ffffff" fill-opacity="0.75">Demonstration image placeholder</text>
+</svg>

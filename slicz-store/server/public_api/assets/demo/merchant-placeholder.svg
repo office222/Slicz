@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Saveers demonstration merchant logo placeholder">
+  <rect width="300" height="300" rx="24" fill="#f97316"/>
+  <circle cx="150" cy="128" r="46" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="150" y="142" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="42" fill="#ffffff">S</text>
+  <text x="150" y="212" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#ffffff" fill-opacity="0.85">Demo merchant</text>
+</svg>
