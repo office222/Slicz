@@ -24,7 +24,7 @@
 The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environment overrides. That file is not in the inspected GitHub baseline. The current repository's `db.ts` and `rest.ts` instead hardcode the legacy Databasepad URL/key. The ZIP also predates newer work; compare it against the live working copy before importing any changes.
 
 ## Initial database migration
-`database/migrations/0001_slicz_core.sql` creates a clean MySQL 8+ foundation for local users/sessions, platform roles, stores/memberships, products/images/variants, favorites, physical orders/items, product reviews and user settings. It is a proposed schema, not an existing schema extraction. It must only be applied to a new empty SLICZ database and never to Saveers.
+`database/migrations/0001_slicz_core.sql` creates a clean MariaDB 11.4-compatible foundation for local users/sessions, platform roles, stores/memberships, products/images/variants, favorites, physical orders/items, product reviews and user settings. It is a proposed schema, not an existing schema extraction. It must only be applied to a new empty SLICZ database and never to Saveers.
 
 ## Security and implementation rules
 - MySQL credentials and session signing secrets remain server-only.
@@ -49,7 +49,7 @@ The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environm
 - Full server-function implementations and all RPC/edge-function behavior.
 - Complete call-site inventory, including every `dealsApi.ts` operation.
 - Newer Rendobar source: **not located; existence unconfirmed**. Do not block database/auth work while searching. The reported Namecheap key is configuration only and remains unverified.
-- Namecheap MySQL version, database/user credentials, and hosting runtime constraints.
+- Database connection remains pending; user reports Namecheap Stellar Plus with Node.js 22.23.4 and MariaDB 11.4.13 (`11.4.13-MariaDB-cll-lve-log`).
 - Email delivery provider/configuration for verification and password recovery.
 - Intended subscription plans/entitlements.
 - Payment provider and webhook requirements.
@@ -79,6 +79,24 @@ The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environm
 - Deployment inspection remains **OPEN**. The actual cPanel `app.cjs` and deployed build/output have not been inspected. Do not replace them until inspected and compared; retain a rollback copy.
 - Production deployment requires the user's explicit approval.
 
+
+## Namecheap MariaDB and Node runtime (2026-11-07)
+- User confirms Namecheap Stellar Plus, Node.js `22.23.4`, application root `/home/xsprnnco/slicz-app`, startup file `app.cjs`.
+- User reports local database server version `11.4.13-MariaDB-cll-lve-log` (MariaDB 11.4.13). The phpMyAdmin `cpses_…` account is temporary; do not use it for the application.
+- Migration uses explicit `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci` on every table. Replaced MySQL-8-only `utf8mb4_0900_ai_ci`, which MariaDB 11.4 does not provide.
+- Create the database explicitly as `CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`; do not inherit the server's reported `latin1` default. Set connection `charset: 'utf8mb4'` in the Node MySQL client as well.
+- Runtime dependency plan: `mysql2` for MariaDB connectivity and Node built-in `crypto.scrypt` for password hashing, avoiding native Argon2 compilation requirements on shared hosting. Confirm dependency versions/lockfile and run tests before treating as complete.
+
+### cPanel database setup instructions
+1. Create a NEW empty database for SLICZ testing only; choose `utf8mb4` and `utf8mb4_unicode_ci` if the cPanel form exposes charset/collation. Confirm it was not created with `latin1`.
+2. Create a dedicated database user (not the temporary `cpses_…` phpMyAdmin user), assign it only to this SLICZ database.
+3. For the application runtime user, grant only `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the SLICZ database tables. No global privileges, `GRANT OPTION`, or access to other databases.
+4. For the one-time schema migration only, use a separate temporary migration account with `CREATE`, `ALTER`, `INDEX`, and `REFERENCES` on this database (plus the runtime DML privileges if needed). Remove/revoke the temporary DDL privileges after migration. Do not give the runtime user ongoing DDL rights.
+5. Configure these server-side environment variables in the Node application: `SLICZ_DB_HOST`, `SLICZ_DB_PORT` (usually `3306`, confirm with host), `SLICZ_DB_NAME` (full cPanel-prefixed database name), `SLICZ_DB_USER` (full cPanel-prefixed username), `SLICZ_DB_PASSWORD`, and `SLICZ_SESSION_SECRET` (at least 32 cryptographically random bytes). `NODE_ENV=production` for production runtime. Never use `VITE_` prefixes for secrets.
+6. Do not send passwords or `SLICZ_SESSION_SECRET` in chat or commit them. Share only whether variables are configured, the non-secret host/port, and the database version.
+
+### Database collation note
+MariaDB 11.4 does not support MySQL 8's `utf8mb4_0900_ai_ci`. The migration now uses `utf8mb4_unicode_ci` consistently. Because the database server default is reported as `latin1`, database creation and client connection charset must both explicitly select `utf8mb4`.
 
 ## Next implementation checkpoint (2026-11-07)
 The next meaningful acceptance checkpoint is registration, login, current-session validation, logout/revocation, and session-expiry tests against a newly provisioned empty SLICZ database. Work toward this checkpoint on `feat/fresh-database-foundation`; do not wait for Rendobar source discovery. The migration has not been applied and no fresh database has been provisioned yet, so live database tests cannot be reported until the user supplies/provisions the isolated SLICZ database and server-only connection settings. Never use the Saveers database. Keep production deployment and deployed-build replacement out of scope without explicit approval.
