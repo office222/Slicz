@@ -48,7 +48,7 @@ The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environm
 ## Not yet verified
 - Full server-function implementations and all RPC/edge-function behavior.
 - Complete call-site inventory, including every `dealsApi.ts` operation.
-- Current Rendobar integration in the user's working copy; it is not present in this baseline tree search.
+- Newer Rendobar source: **not located; existence unconfirmed**. Do not block database/auth work while searching. The reported Namecheap key is configuration only and remains unverified.
 - Namecheap MySQL version, database/user credentials, and hosting runtime constraints.
 - Email delivery provider/configuration for verification and password recovery.
 - Intended subscription plans/entitlements.
@@ -70,8 +70,15 @@ The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environm
 
 ## Rendobar / Namecheap deployment note (2026-11-07)
 - User reports the Namecheap Node environment-variable name is exactly `Rendobar API Keys`. Do not record or request its secret value in Git, chat, source files, or build artifacts.
+- Newer Rendobar source status is **not located; existence unconfirmed**. Continue database/auth work independently; this uncertainty is not a blocker.
 - Treat Rendobar as **configured but unverified**. An environment variable being present does not prove the deployed app reads it or that requests reach Rendobar.
 - The connected development-branch tree has no `app.cjs`, no Rendobar-named source file, and no checked-in `.env` file. GitHub code searches for `Rendobar` and `process.env` returned no matches. This is a finding about the checked-in branch only; it does not inspect the Namecheap runtime or any unpushed local source.
 - If code is later added to read this exact key, the lookup must use the exact spelling, for example `process.env["Rendobar API Keys"]`; do not silently substitute a normalized key name. Verify the hosting panel accepts that exact key and that the Node process receives it without logging its value.
 - User reports the deployed `app.cjs` was manually created in cPanel and contains only the original startup wrapper. Do not replace or overwrite it based on assumptions. Before any replacement, obtain and inspect the actual deployed file and build/output directory, identify the current startup target and runtime, compare the deployed build with the candidate build, and preserve a rollback copy. This inspection has **not** yet been performed.
-- Rendobar source comparison remains **OPEN**. The actual newer Rendobar source/build has not been supplied or located in the connected Git branch. No Rendobar integration is verified, and no production deployment is authorized.
+- Rendobar source comparison remains **OPEN**; source is **not located; existence unconfirmed**. No Rendobar integration is verified.
+- Deployment inspection remains **OPEN**. The actual cPanel `app.cjs` and deployed build/output have not been inspected. Do not replace them until inspected and compared; retain a rollback copy.
+- Production deployment requires the user's explicit approval.
+
+
+## Next implementation checkpoint (2026-11-07)
+The next meaningful acceptance checkpoint is registration, login, current-session validation, logout/revocation, and session-expiry tests against a newly provisioned empty SLICZ database. Work toward this checkpoint on `feat/fresh-database-foundation`; do not wait for Rendobar source discovery. The migration has not been applied and no fresh database has been provisioned yet, so live database tests cannot be reported until the user supplies/provisions the isolated SLICZ database and server-only connection settings. Never use the Saveers database. Keep production deployment and deployed-build replacement out of scope without explicit approval.
