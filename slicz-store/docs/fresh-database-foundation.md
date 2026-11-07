@@ -66,3 +66,12 @@ The supplied source ZIP handoff describes `databaseConfig.ts` with Vite environm
 8. Wire public catalog to published products only.
 9. Leave physical checkout disabled until a payment provider is explicitly selected and verified webhooks exist.
 10. Build, test, produce preview, and obtain Craig's approval before production deployment.
+
+
+## Rendobar / Namecheap deployment note (2026-11-07)
+- User reports the Namecheap Node environment-variable name is exactly `Rendobar API Keys`. Do not record or request its secret value in Git, chat, source files, or build artifacts.
+- Treat Rendobar as **configured but unverified**. An environment variable being present does not prove the deployed app reads it or that requests reach Rendobar.
+- The connected development-branch tree has no `app.cjs`, no Rendobar-named source file, and no checked-in `.env` file. GitHub code searches for `Rendobar` and `process.env` returned no matches. This is a finding about the checked-in branch only; it does not inspect the Namecheap runtime or any unpushed local source.
+- If code is later added to read this exact key, the lookup must use the exact spelling, for example `process.env["Rendobar API Keys"]`; do not silently substitute a normalized key name. Verify the hosting panel accepts that exact key and that the Node process receives it without logging its value.
+- User reports the deployed `app.cjs` was manually created in cPanel and contains only the original startup wrapper. Do not replace or overwrite it based on assumptions. Before any replacement, obtain and inspect the actual deployed file and build/output directory, identify the current startup target and runtime, compare the deployed build with the candidate build, and preserve a rollback copy. This inspection has **not** yet been performed.
+- Rendobar source comparison remains **OPEN**. The actual newer Rendobar source/build has not been supplied or located in the connected Git branch. No Rendobar integration is verified, and no production deployment is authorized.
