@@ -1,5 +1,7 @@
 -- SLICZ fresh database foundation
--- Target: MySQL 8.0+ / InnoDB / utf8mb4.
+-- Target: MariaDB 10.6+ (verified target: 11.4.13) / InnoDB / utf8mb4.
+-- Database must be created explicitly with CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci.
+-- utf8mb4_unicode_ci is supported by MariaDB and avoids MySQL-8-only utf8mb4_unicode_ci.
 -- Apply only to a NEW, empty SLICZ database. Never run against Saveers.
 -- This migration intentionally does not create payment, subscription, or fulfillment state.
 
@@ -14,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   UNIQUE KEY uq_users_email_normalized (email_normalized)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_sessions (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -27,7 +29,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   UNIQUE KEY uq_sessions_token_hash (token_hash),
   KEY ix_sessions_user_expiry (user_id, expires_at),
   CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS platform_roles (
   user_id CHAR(36) NOT NULL PRIMARY KEY,
@@ -36,7 +38,7 @@ CREATE TABLE IF NOT EXISTS platform_roles (
   granted_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_platform_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_platform_roles_granted_by FOREIGN KEY (granted_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS stores (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -54,7 +56,7 @@ CREATE TABLE IF NOT EXISTS stores (
   UNIQUE KEY uq_stores_slug (slug),
   KEY ix_stores_owner (owner_user_id),
   CONSTRAINT fk_stores_owner FOREIGN KEY (owner_user_id) REFERENCES users(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS store_memberships (
   store_id CHAR(36) NOT NULL,
@@ -65,7 +67,7 @@ CREATE TABLE IF NOT EXISTS store_memberships (
   KEY ix_store_memberships_user (user_id),
   CONSTRAINT fk_store_memberships_store FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
   CONSTRAINT fk_store_memberships_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS products (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -84,7 +86,7 @@ CREATE TABLE IF NOT EXISTS products (
   KEY ix_products_public_catalog (publication_status, created_at),
   KEY ix_products_store_status (store_id, publication_status),
   CONSTRAINT fk_products_store FOREIGN KEY (store_id) REFERENCES stores(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_images (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -95,7 +97,7 @@ CREATE TABLE IF NOT EXISTS product_images (
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   KEY ix_product_images_order (product_id, display_order),
   CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_variants (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -112,7 +114,7 @@ CREATE TABLE IF NOT EXISTS product_variants (
   UNIQUE KEY uq_product_variant_options (product_id, option_key),
   UNIQUE KEY uq_product_variant_sku (sku),
   CONSTRAINT fk_product_variants_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS favorites (
   user_id CHAR(36) NOT NULL,
@@ -121,7 +123,7 @@ CREATE TABLE IF NOT EXISTS favorites (
   PRIMARY KEY (user_id, product_id),
   CONSTRAINT fk_favorites_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_favorites_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS orders (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -142,7 +144,7 @@ CREATE TABLE IF NOT EXISTS orders (
   KEY ix_orders_buyer_created (buyer_user_id, created_at),
   KEY ix_orders_status_created (status, created_at),
   CONSTRAINT fk_orders_buyer FOREIGN KEY (buyer_user_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS order_items (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -162,7 +164,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   CONSTRAINT fk_order_items_store FOREIGN KEY (store_id) REFERENCES stores(id),
   CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
   CONSTRAINT fk_order_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_reviews (
   id CHAR(36) NOT NULL PRIMARY KEY,
@@ -178,11 +180,11 @@ CREATE TABLE IF NOT EXISTS product_reviews (
   CONSTRAINT chk_product_reviews_rating CHECK (rating BETWEEN 1 AND 5),
   CONSTRAINT fk_product_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
   CONSTRAINT fk_product_reviews_author FOREIGN KEY (author_user_id) REFERENCES users(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_settings (
   user_id CHAR(36) NOT NULL PRIMARY KEY,
   settings_json JSON NOT NULL,
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   CONSTRAINT fk_user_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
